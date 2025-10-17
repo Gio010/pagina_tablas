@@ -249,6 +249,7 @@ def pdf_resultados():
         # Si no hay resultados en sesion, redirige al inicio
         return redirect(url_for('index'))
     return render_template('pdf_resultados.html', **resultados)
-
+import os
 if __name__ == '__main__':
-    app.run(debug=True, port=8081)
+    port = int(os.environ.get("PORT", 8081))
+    app.run(debug=False, port=port, host='0.0.0.0')
