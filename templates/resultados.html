@@ -1,0 +1,297 @@
+<!-- templates/resultados.html: Muestra la tabla de frecuencia y los cálculos finales -->
+
+<!-- Carga la librería MathJax.js para renderizar fórmulas matemáticas (LaTeX) en el navegador. -->
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMG ESTADISTICA</title>
+    <style>
+        /* Bloque de estilos CSS para dar formato a la tabla y la página */
+        
+        /* Aplica la fuente Arial, margen superior y margen lateral a todo el cuerpo del documento */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin-top: 100px; /* Espacio vacío en la parte superior */
+            margin-left: 5%; 
+            margin-right: 5%;
+            margin-bottom: 80px; /* Espacio extra en la parte inferior para el botón fijo */
+        }
+
+        /* 1. Estilos para centrar el encabezado completo (logo + texto) */
+        .header-container {
+            display: flex; /* Habilita el modelo flexbox */
+            align-items: left; /* Centra los elementos verticalmente (logo y texto) */
+            justify-content: left; /* Centra el conjunto completo horizontalmente */
+            margin-bottom: 50px;
+        }
+
+        /* 2. Estilos para el logo (imagen PNG) */
+        .logo {
+            width: 100px; /* Tamaño del logo */
+            height: 100px;
+            margin-right: 50px; /* Espacio a la derecha del logo antes del texto */
+        }
+
+        /* 3. Estilos para el texto de la universidad (centrar el texto y reducir interlineado) */
+        .university-text {
+            /* IMPORTANTE: Centra el texto dentro de este div */
+            text-align: center; 
+        }
+
+        .university-text h2, 
+        .university-text p {
+            margin: 0; /* Elimina márgenes superiores e inferiores por defecto */
+            line-height: 1.2; /* Reduce el espacio de interlineado */
+        }
+        
+        /* 4. Estilos para el título principal del reporte dentro del encabezado */
+        .university-text h1 {
+            margin-top: 5px;
+            margin-bottom: 5px;
+            font-size: 1.5em;
+        }
+
+        /* 5. Estilos para las fórmulas (asegura alineación a la izquierda) */
+        /* Alinea el bloque de display MathJax (generado por $$...$$) a la izquierda */
+        mjx-container[display="true"] {
+            text-align: left !important; /* Fuerza la alineación izquierda para las fórmulas */
+            margin-left: 0;
+            margin-right: auto;
+        }
+        
+        /* 6. Estilos para la tabla */
+        table, th, td {
+            border: 1px solid black; 
+            border-collapse: collapse; 
+            padding: 8px; 
+            text-align: center; 
+        }
+        th {
+            background-color: #f2f2f2; 
+        }
+
+        /* 7. Estilo para la lista de datos ingresados */
+        .datos-lista {
+            font-family: Arial, Helvetica, sans-serif;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        
+        /* Contenedor que fija los botones en la esquina */
+        .floating-buttons-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column; /* Apila los botones */
+            align-items: flex-end;
+            gap: 10px; /* Espacio entre botones */
+            z-index: 1000;
+        }
+        /* Estilo base de cada botón */
+        .floating-button {
+            padding: 12px 20px;
+            background-color: #9c000f; /* Color UMG */
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, transform 0.3s;
+        }
+
+
+        .floating-button:hover {
+            background-color: #6a0006; /* Color más oscuro al pasar el ratón */
+            transform: scale(1.05); /* Ligeramente más grande al pasar el ratón */
+        }
+    </style>
+</head>
+<body>
+    
+    <!-- CONTENEDOR CENTRADO DEL ENCABEZADO -->
+    <div class="header-container">
+        <!-- LOGO UMG: Asume que el archivo 'logo_umg.png' está en la carpeta 'static'. -->
+        <img src="{{ url_for('static', filename='logo_umg.png') }}" alt="Logo UMG" class="logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+        
+        <!-- Placeholder alternativo (oculto por defecto) -->
+        <div style="display:none; border: 2px solid #9c000f; border-radius: 50%; width: 100px; height: 100px; justify-content: center; align-items: center; font-weight: bold; color: #9c000f; background-color: white; margin-right: 20px;">UMG</div>
+        
+        <!-- Contenido del encabezado -->
+        <div class="university-text">
+            <h2>UNIVERSIDAD MARIANO GÁLVEZ DE GUATEMALA</h2>
+            <p>CENTRO UNIVERSITARIO EL NARANJO</p>
+            <p>INGENIERÍA EN SISTEMAS DE INFORMACIÓN</p>
+            <h1>REPORTE DISTRIBUCION DE FRECUENCIA</h1>
+            <h2>9390-019-ESTADÍSTICA I</h2>
+            <p>JONNATHAN GIOVANNI TIUL RAMIREZ</p>
+            <p>FECHA 16-10-2025 CARNE 9390-24-26361</p>
+        </div>
+    </div>
+    
+    <!-- SECCIÓN DE DATOS INGRESADOS -->
+    <p><strong>Datos</strong></p>
+    
+    <!-- Muestra la cadena de datos formateada, usando |safe para renderizar los saltos de línea <br> 
+    La variable 'datos_formateados_html' viene de app.py y ya está organizada en filas de 5. -->
+    <div class="datos-lista">{{ datos_formateados_html | safe }}</div>
+    
+    <!-- TOTAL DE DATOS -->
+    <p>Total de datos (N): {{ N }}</p>
+
+    <!-- INICIO DE LÓGICA: MOSTRAR PARÁMETROS DE AGRUPAMIENTO SI ES NECESARIO -->
+    {% if agrupado %}
+    <!-- SE HA ELIMINADO EL RECUADRO GRIS AL REEMPLAZAR EL DIV ANTERIOR POR UN SPAN SIMPLE -->
+    <span> 
+        <p><strong>Parámetros de Agrupación:</strong></p>
+        
+        <!-- Cálculo del Número de Clases (K) -->
+        <p><strong>Número de Clases (K)</strong></p>
+        <!-- para reflejar los valores de X_max y X_min -->
+        $$
+        K = 1 + 3.322 \log_{10}(N) = 1 + 3.322 \log_{10}( {{ N }} ) = {{ K_calc | default(0) | round(3) }} \approx {{ K }} \quad \text{}
+        $$
+        
+        <!-- Cálculo del Rango (R) -->
+        <p><strong>Rango (R)</strong></p>
+        <!-- para reflejar los valores correctos de X_max y X_min -->
+        $$
+        R = X_{\text{max}} - X_{\text{min}} = {{ X_max | default(0) }} - {{ X_min | default(0) }} = {{ Rango | default(0) | round(2) }} \quad \text{}
+        $$
+
+        <!-- Cálculo de la Amplitud de Clase (A) -->
+        <p><strong>Amplitud de Clase (A)</strong></p>
+        <!-- Se agrega K para reflejar el valor redondeado K -->
+        $$
+        A = \frac{R}{K} = \frac{ {{ Rango | default(0) | round(2) }} }{ {{ K | default(0) }} } = {{ A_calc | default(0) | round(3) }} \approx {{ A | default(0) | round(1) }} \quad \text{}
+        $$
+    </span>
+    {% endif %}
+    <!-- FIN DE LÓGICA DE AGRUPAMIENTO -->
+
+    <h2>Tabla de Frecuencia</h2>
+    <!-- La tabla se renderiza con Jinja2 -->
+    <table>
+        <thead>
+            <tr>
+                <!-- Columna adaptativa: Muestra Clases o Variable (x) -->
+                <th>
+                    {% if agrupado %}
+                        Clases
+                    {% else %}
+                        (x)
+                    {% endif %}
+                </th>
+                <!-- Columna Marca de Clase (x) solo si es agrupado -->
+                {% if agrupado %}
+                    <th>Marca de Clase<br>(x)</th>
+                {% endif %}
+
+                <th>Frecuencia (f)</th>
+                <th>Fr</th>
+                <th>Fr %</th>
+                <th>F. Acum</th>
+                <th>x.f</th>
+                <th>$$x-\mu$$</th>
+                <th>$$(x-\mu)^{2}$$</th>
+                <th>$$f\cdot(x-\mu)^{2}$$</th>
+                <th>$$(x-\mu)^{3}$$</th>
+                <th>$$f\cdot(x-\mu)^{3}$$</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in tabla_datos %}
+            <tr>
+                <!-- Celda adaptativa: Muestra Intervalo de Clase (x_display) o Valor (x) -->
+                <td>
+                    {% if agrupado %}
+                        {{ row.x_display }}
+                    {% else %}
+                        {{ row.x }}
+                    {% endif %}
+                </td>
+                <!-- Celda de Marca de Clase (x) solo si es agrupado -->
+                {% if agrupado %}
+                    <td>{{ row.x }}</td>
+                {% endif %}
+                <td>{{ row.f }}</td>
+                <td>{{ "{:.4f}".format(row['Fr']) }}</td>
+                <td>{{ "{:.2f}".format(row['Fr %']) }}</td>
+                <td>{{ row['F. Acum'] }}</td>
+                <td>{{ row['f*x'] }}</td>
+                <td>{{ "{:.1f}".format(row['x - $\mu$']) }}</td>
+                <td>{{ "{:.4f}".format(row['$(x-\mu)^2$']) }}</td>
+                <td>{{ "{:.2f}".format(row['$f(x-\mu)^2$']) }}</td>
+                <td>{{ "{:.3f}".format(row['$(x-\mu)^3$']) }}</td>
+                <td>{{ "{:.3f}".format(row['$f(x-\mu)^3$']) }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <!-- Fila de totales: Aplica colspan="2" si está agrupado para abarcar 'Clases' y 'Marca de Clase' -->
+                <td {% if agrupado %} colspan="2" {% endif %}><strong>Totales</strong></td>
+                <td><strong>{{ N }}</strong></td>
+                <td><strong>1.0000</strong></td>
+                <td><strong>100.00</strong></td>
+                <td></td>
+                <td><strong>{{ sum_fx }}</strong></td>
+                <td></td>
+                <td></td>
+                <td><strong>{{ "{:.2f}".format(sum_f_x_media_2) }}</strong></td>
+                <td></td>
+                <td><strong>{{ "{:.3f}".format(sum_f_x_media_3) }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <!-- FÓRMULAS (Alineadas a la izquierda) -->
+
+    <h2>Cálculo de la Media</h2>
+    $$
+    \mu=\frac{\sum(x\cdot f)}{N}=\frac{ {{ sum_fx }} }{ {{ N }} }={{ "{:.1f}".format(media) }} \quad \text{}
+    $$
+
+    <h2>Cálculo de la Varianza</h2>
+    $$
+    \sigma^{2}=\frac{\sum f(x-\overline{x})^{2}}{N}=\frac{ {{ "{:.2f}".format(sum_f_x_media_2) }} }{ {{ N }} }={{ "{:.2f}".format(varianza) }} \quad \text{}
+    $$
+
+    <h2>Cálculo de la Desviación Estándar</h2>
+    $$
+    \sigma=\sqrt{\sigma^{2}}=\sqrt{ {{ "{:.2f}".format(varianza) }} }\approx{{ "{:.4f}".format(desviacion_estandar) }} \quad \text{}
+    $$
+
+    <h2>Cálculo de Asimetría</h2>
+    $$
+    g_{1}=\frac{\sum f(x-\overline{x})^{3}}{N\sigma^{3}}=\frac{ {{ "{:.2f}".format(sum_f_x_media_3) }} }{ {{ N }} ({{ "{:.4f}".format(desviacion_estandar) }})^{3}}=\frac{ {{ "{:.2f}".format(sum_f_x_media_3) }} }{ {{ "{:.2f}".format(N * (desviacion_estandar ** 3)) }} }\approx{{ "{:.3f}".format(asimetria) }} \quad \text{}
+    $$
+    
+    <!-- INICIO DE LÓGICA: INTERPRETACIÓN DINÁMICA DE LA ASIMETRÍA -->
+    
+    {% if asimetria > 0.1 %}
+        <p><strong>Interpretación:</strong> La asimetría es ligeramente positiva; la distribución presenta una cola muy suave hacia la derecha, pero en la práctica es casi simétrica.</p>
+    {% elif asimetria < -0.1 %}
+        <p><strong>Interpretación:</strong> La asimetría es negativa; la distribución presenta una cola muy suave hacia la izquierda, pero en la práctica es casi simétrica.</p>
+    {% else %}
+        <p><strong>Interpretación:</strong> La distribución es considerada simétrica; esto significa que los datos se distribuyen de forma casi equitativa alrededor de la media.</p>
+    {% endif %}
+    <!-- FIN DE LÓGICA DE INTERPRETACIÓN -->
+    <!-- BOTONES --> 
+    <div class="floating-buttons-container">
+    <!-- BOTON PDF -->
+    <a href="{{ url_for('pdf_resultados') }}" class="floating-button">
+        Ver vista PDF
+    </a>
+    <!-- BOTÓN FLOTANTE: REGRESAR A LA PÁGINA DE CARGA (FORMULARIO) -->
+    <!-- CORRECCIÓN: Se cambió 'formulario' por 'index' (el endpoint más común en Flask para la ruta raíz). -->
+    <a href="{{ url_for('index') }}" class="floating-button">
+        Nuevo Archivo
+    </a>
+    </div>
+
+</body>
+</html>

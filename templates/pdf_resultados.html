@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte de la los resultados PDF</title>
+    <style>
+            @media print {
+                body {
+                    font-size: 10px;
+                    margin: 15mm 10mm;
+                }
+                table {
+                    width: 100%;
+                    font-size: 9px;
+                }
+                th, td {
+                    padding: 3px;
+                }
+                .no-print {
+                    display: none;
+                }
+            }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px; /* Texto más pequeño para compactar */
+            margin: 10px; /* Márgenes reducidos */
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: center; /* Centra horizontalmente todo el bloque */
+            align-items: center;     /* Alinea verticalmente el logo y el texto */
+            margin-bottom: 20px;
+            gap: 30px;               /* Espacio entre logo y texto */
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            margin-top: -75px;
+        }
+
+        .university-text {
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .university-text h1 {
+            font-size: 14px;
+            margin: 5px 0 2px 0;
+        }
+        
+        .university-text h2 {
+            font-size: 14px;
+            margin: 2px 0;
+        }
+
+        table, th, td {
+            border: 1px solid black;
+            border-collapse: collapse;
+            padding: 4px;
+            text-align: center;
+            font-size: 10px; /* Compactar tabla */
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        mjx-container[display="true"] {
+            text-align: left !important;
+            margin-left: 0;
+            margin-right: auto;
+        }
+
+        h2 {
+            font-size: 12px;
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+
+        p {
+            margin: 3px 0;
+        }
+        mjx-container {
+            display: block !important;
+            text-align: left !important;
+            margin-left: 0 !important;
+        }
+    </style>
+    <!-- Carga MathJax para renderizar fórmulas matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+</head>
+<body>
+    <div class="no-print" style="text-align:right; margin-bottom:10px;">
+        <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+    <div class="no-print" style="text-align:left; margin-bottom:10px;">
+        <a href="{{ url_for('index') }}" style="text-decoration:none;">
+            <button>VOLVER</button>
+        </a>
+    </div>
+    <div class="header-container">
+        <img src="{{ url_for('static', filename='logo_umg.png') }}" class="logo" alt="Logo UMG">
+        <div class="university-text">
+            <h2>UNIVERSIDAD MARIANO GÁLVEZ DE GUATEMALA</h2>
+            <p>CENTRO UNIVERSITARIO EL NARANJO</p>
+            <p>INGENIERÍA EN SISTEMAS DE INFORMACIÓN</p>
+            <h1>REPORTE DISTRIBUCIÓN DE FRECUENCIA</h1>
+            <h2>9390-019-ESTADÍSTICA I</h2>
+            <p>JONNATHAN GIOVANNI TIUL RAMIREZ</p>
+            <p>FECHA 17/10/2025 CARNE 9390-24-26361</p>
+        </div>
+    </div>
+
+    <p><strong>Datos</strong></p>
+    <div>{{ datos_formateados_html | safe }}</div>
+    <p>Total de datos (N): {{ N }}</p>
+
+    {% if agrupado %}
+    <p><strong>Parámetros de Agrupación:</strong></p>
+    <p><strong>Número de Clases (K)</strong></p>
+    $$ K = 1 + 3.322 \log_{10}(N) = 1 + 3.322 \log_{10}({{ N }}) = {{ K_calc | round(3) }} \approx {{ K }} $$
+    <p><strong>Rango (R)</strong></p>
+    $$ R = X_{max} - X_{min} = {{ X_max }} - {{ X_min }} = {{ Rango | round(2) }} $$
+    <p><strong>Amplitud de Clase (A)</strong></p>
+    $$ A = \frac{R}{K} = \frac{{ Rango }}{{ K }} = {{ A_calc | round(3) }} \approx {{ A | round(1) }} $$
+    {% endif %}
+
+    <h2>Tabla de Frecuencia</h2>
+    <table>
+        <thead>
+            <tr>
+                {% if agrupado %}
+                    <th>Clases</th>
+                    <th>Marca de Clase (x)</th>
+                {% else %}
+                    <th>(x)</th>
+                {% endif %}
+                <th>f</th>
+                <th>Fr</th>
+                <th>Fr %</th>
+                <th>F. Acum</th>
+                <th>x·f</th>
+                <th>x-μ</th>
+                <th>(x-μ)²</th>
+                <th>f(x-μ)²</th>
+                <th>(x-μ)³</th>
+                <th>f(x-μ)³</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in tabla_datos %}
+            <tr>
+                {% if agrupado %}
+                    <td>{{ row.x_display }}</td>
+                    <td>{{ row.x }}</td>
+                {% else %}
+                    <td>{{ row.x }}</td>
+                {% endif %}
+                <td>{{ row.f }}</td>
+                <td>{{ "%.4f"|format(row['Fr']) }}</td>
+                <td>{{ "%.2f"|format(row['Fr %']) }}</td>
+                <td>{{ row['F. Acum'] }}</td>
+                <td>{{ row['f*x'] }}</td>
+                <td>{{ "%.1f"|format(row['x - $\\mu$']) }}</td>
+                <td>{{ "%.4f"|format(row['$(x-\\mu)^2$']) }}</td>
+                <td>{{ "%.2f"|format(row['$f(x-\\mu)^2$']) }}</td>
+                <td>{{ "%.3f"|format(row['$(x-\\mu)^3$']) }}</td>
+                <td>{{ "%.3f"|format(row['$f(x-\\mu)^3$']) }}</td>
+            </tr>
+            {% endfor %}
+            <tr>
+                <td {% if agrupado %} colspan="2" {% endif %}><strong>Totales</strong></td>
+                <td><strong>{{ N }}</strong></td>
+                <td><strong>1.0000</strong></td>
+                <td><strong>100.00</strong></td>
+                <td></td>
+                <td><strong>{{ sum_fx }}</strong></td>
+                <td></td>
+                <td></td>
+                <td><strong>{{ "%.2f"|format(sum_f_x_media_2) }}</strong></td>
+                <td></td>
+                <td><strong>{{ "%.3f"|format(sum_f_x_media_3) }}</strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>Cálculo de la Media</h2>
+    $$ \mu = \frac{\sum(x·f)}{N} = \frac{{ sum_fx }}{{ N }} = {{ "%.1f"|format(media) }} $$
+
+    <h2>Cálculo de la Varianza</h2>
+    $$ \sigma^2 = \frac{\sum f(x-\overline{x})^2}{N} = \frac{{ "%.2f"|format(sum_f_x_media_2) }}{{ N }} = {{ "%.2f"|format(varianza) }} $$
+
+    <h2>Cálculo de la Desviación Estándar</h2>
+    $$ \sigma = \sqrt{\sigma^2} = \sqrt{{ "%.2f"|format(varianza) }} \approx {{ "%.4f"|format(desviacion_estandar) }} $$
+
+    <h2>Cálculo de Asimetría</h2>
+    $$ g_1 = \frac{\sum f(x-\overline{x})^3}{N\sigma^3} = \frac{{ "%.2f"|format(sum_f_x_media_3) }}{ {{ N }} ({{ "%.4f"|format(desviacion_estandar) }})^3 } \approx {{ "%.3f"|format(asimetria) }} $$
+
+    {% if asimetria > 0.1 %}
+        <p><strong>Interpretación:</strong> La asimetría es ligeramente positiva; la distribución presenta una cola muy suave hacia la derecha, pero en la práctica es casi simétrica.</p>
+    {% elif asimetria < -0.1 %}
+        <p><strong>Interpretación:</strong> La asimetría es negativa; la distribución presenta una cola muy suave hacia la izquierda, pero en la práctica es casi simétrica.</p>
+    {% else %}
+        <p><strong>Interpretación:</strong> La distribución es considerada simétrica; esto significa que los datos se distribuyen de forma casi equitativa alrededor de la media.</p>
+    {% endif %}
+</body>
+</html>

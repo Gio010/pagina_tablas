@@ -1,0 +1,112 @@
+<!-- templates/formulario.html: Permite seleccionar y subir el archivo de datos -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- Define la codificacion de caracteres como UTF-8 -->
+    <meta charset="UTF-8">
+    <!-- Define la configuración de la vista para adaptabilidad en móviles -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Titulo que aparece en la pestaña del navegador -->
+    <title>UMG ESTADISTICA</title>
+    <!-- Carga de Tailwind CSS para estilos modernos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Configuracion personalizada de Tailwind -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    // Animación de brillo para el botón
+                    animation: {
+                        shine: 'shine 1.5s infinite',
+                    },
+                    // Keyframes para el efecto de brillo
+                    keyframes: {
+                        shine: {
+                            '0%': { backgroundPosition: '200% center' },
+                            '100%': { backgroundPosition: '-200% center' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ESTILO PARA EL FONDO DEL CUERPO imagen en carpeta static */
+        .custom-background {
+            background-image: url("{{ url_for('static', filename='fondo.jpg') }}");
+            background-size: cover; 
+            background-position: center; 
+            background-attachment: fixed;
+        }
+    </style>
+</head>
+<body class="font-sans min-h-screen flex items-center justify-center p-4 bg-gray-900 custom-background">
+
+    <!-- Contenedor principal centrado y estilizado -->
+    <div class="w-full max-w-md bg-white p-8 rounded-xl shadow-2xl backdrop-blur-sm bg-opacity-90 transition-all duration-300 hover:shadow-cyan-400/50">
+        
+        <!-- Encabezado visible -->
+        <h1 class="text-3xl font-extrabold text-gray-800 mb-6 text-center border-b-2 border-cyan-500 pb-2">
+            Seleccion de archivo
+        </h1>
+        <p class="text-center text-gray-600 mb-8">
+            Cargue su archivo con los datos para iniciar.
+        </p>
+
+        <!-- Muestra mensaje de error si existe -->
+        {% if error %}
+            <div role="alert" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                <p class="font-bold">Error de Carga</p>
+                <p class="text-sm">{{ error }}</p>
+            </div>
+        {% endif %}
+        
+        <!-- Formulario para subir el archivo -->
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            
+            <!-- Campo de entrada de archivo con estilos mejorados -->
+            <div class="flex flex-col space-y-2">
+                <label for="file" class="text-sm font-medium text-gray-700">
+                    Seleccionar archivo (.txt)
+                </label>
+                <input 
+                    type="file" 
+                    name="file" 
+                    id="file"
+                    accept=".txt, .csv" 
+                    required
+                    class="block w-full text-sm text-gray-900 
+                           border border-gray-300 rounded-lg cursor-pointer 
+                           bg-gray-50 p-2 file:mr-4 file:py-2 file:px-4
+                           file:rounded-full file:border-0
+                           file:text-sm file:font-semibold
+                           file:bg-cyan-50 file:text-cyan-700
+                           hover:file:bg-cyan-100"
+                >
+            </div>
+
+            <!-- Boton para enviar el formulario -->
+            <button 
+                type="submit" 
+                class="w-full flex justify-center py-3 px-4 border border-transparent 
+                       rounded-xl shadow-lg text-lg font-bold text-white 
+                       bg-gradient-to-r from-cyan-600 to-teal-500 
+                       hover:from-cyan-700 hover:to-teal-600 
+                       focus:outline-none focus:ring-4 focus:ring-cyan-500 focus:ring-opacity-50 
+                       transition duration-300 ease-in-out transform hover:scale-[1.02]"
+            >
+                ver resultados
+            </button>
+        </form>
+    </div>
+    
+    <!-- Aviso en la esquina inferior derecha opaco para tirar facha -->
+    <div class="absolute bottom-4 right-4 text-xs text-white opacity-75">
+        UMG Estadística
+    </div>
+
+</body>
+</html>
